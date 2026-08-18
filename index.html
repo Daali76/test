@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0b1020" />
+  <title>تست روی آیفون</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1020;
+      --card: #161d33;
+      --text: #f4f6ff;
+      --muted: #a8b0c8;
+      --ok: #34d399;
+      --bad: #fb7185;
+      --accent: #6ea8ff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+      background:
+        radial-gradient(1200px 500px at 80% -10%, #24305a 0%, transparent 55%),
+        var(--bg);
+      color: var(--text);
+      padding: calc(20px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));
+    }
+
+    main {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: 1.7rem;
+      margin: 8px 0 6px;
+    }
+
+    p {
+      color: var(--muted);
+      line-height: 1.7;
+      margin: 0 0 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 22px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      margin: 12px 0 6px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    input {
+      width: 100%;
+      border: 0;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 1.05rem;
+      background: #0f1528;
+      color: var(--text);
+    }
+
+    button {
+      width: 100%;
+      margin-top: 14px;
+      border: 0;
+      border-radius: 16px;
+      padding: 16px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      background: var(--accent);
+      color: #081018;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .result {
+      margin-top: 12px;
+      font-size: 1.05rem;
+    }
+
+    .pass { color: var(--ok); }
+    .fail { color: var(--bad); }
+
+    ol {
+      margin: 12px 0 0;
+      padding-right: 22px;
+      line-height: 1.8;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>تست روی آیفون</h1>
+    <p>این صفحه همان منطق پایتون را داخل سافاری اجرا می‌کند. دکمه را بزن تا ۵ تست واحد ران شود.</p>
+
+    <section class="card">
+      <button id="run-tests" type="button">اجرای تست‌ها</button>
+      <div id="summary" class="result"></div>
+      <ol id="results"></ol>
+    </section>
+
+    <section class="card">
+      <label for="name">سلام</label>
+      <input id="name" value="Dany" autocomplete="name" />
+      <button id="greet-btn" type="button">نمایش سلام</button>
+      <div id="greet-out" class="result"></div>
+
+      <div class="row">
+        <div>
+          <label for="a">عدد اول</label>
+          <input id="a" type="number" inputmode="numeric" value="2" />
+        </div>
+        <div>
+          <label for="b">عدد دوم</label>
+          <input id="b" type="number" inputmode="numeric" value="3" />
+        </div>
+      </div>
+      <button id="add-btn" type="button">جمع کن</button>
+      <div id="add-out" class="result"></div>
+    </section>
+  </main>
+
+  <script>
+    function greet(name) {
+      const cleaned = String(name).trim();
+      if (!cleaned) {
+        throw new Error("name must not be empty");
+      }
+      return `Hello, ${cleaned}!`;
+    }
+
+    function add(a, b) {
+      return Number(a) + Number(b);
+    }
+
+    function assertEqual(actual, expected) {
+      if (actual !== expected) {
+        throw new Error(`${actual} !== ${expected}`);
+      }
+    }
+
+    function runTests() {
+      const cases = [
+        {
+          name: "سلام به اسم",
+          fn() { assertEqual(greet("Dany"), "Hello, Dany!"); },
+        },
+        {
+          name: "حذف فاصله‌های اضافه",
+          fn() { assertEqual(greet("  world  "), "Hello, world!"); },
+        },
+        {
+          name: "اسم خالی خطا بدهد",
+          fn() {
+            let threw = false;
+            try { greet("   "); } catch (error) { threw = true; }
+            if (!threw) throw new Error("expected ValueError");
+          },
+        },
+        {
+          name: "جمع اعداد مثبت",
+          fn() { assertEqual(add(2, 3), 5); },
+        },
+        {
+          name: "جمع با عدد منفی",
+          fn() { assertEqual(add(-1, 4), 3); },
+        },
+      ];
+
+      const results = document.getElementById("results");
+      const summary = document.getElementById("summary");
+      results.innerHTML = "";
+      let passed = 0;
+
+      for (const test of cases) {
+        const item = document.createElement("li");
+        try {
+          test.fn();
+          passed += 1;
+          item.className = "pass";
+          item.textContent = `${test.name} — ok`;
+        } catch (error) {
+          item.className = "fail";
+          item.textContent = `${test.name} — fail`;
+        }
+        results.appendChild(item);
+      }
+
+      const ok = passed === cases.length;
+      summary.className = `result ${ok ? "pass" : "fail"}`;
+      summary.textContent = ok
+        ? `Ran ${cases.length} tests — OK`
+        : `${passed}/${cases.length} passed`;
+    }
+
+    document.getElementById("run-tests").addEventListener("click", runTests);
+    document.getElementById("greet-btn").addEventListener("click", () => {
+      const out = document.getElementById("greet-out");
+      try {
+        out.className = "result pass";
+        out.textContent = greet(document.getElementById("name").value);
+      } catch (error) {
+        out.className = "result fail";
+        out.textContent = error.message;
+      }
+    });
+    document.getElementById("add-btn").addEventListener("click", () => {
+      const out = document.getElementById("add-out");
+      out.className = "result pass";
+      out.textContent = String(add(
+        document.getElementById("a").value,
+        document.getElementById("b").value
+      ));
+    });
+
+    runTests();
+  </script>
+</body>
+</html>
