@@ -12,7 +12,7 @@ python3 test_hello.py
 
 همین فایل‌های پایتون روی آیفون اجرا نمی‌شوند. صفحه وب `index.html` را در سافاری باز کن و دکمه **اجرای تست‌ها** را بزن.
 
-لینک پیش‌نمایش:
+لینک صفحه روی آیفون (Safari):
 
-https://htmlpreview.github.io/?https://raw.githubusercontent.com/Daali76/test/cursor/simple-test-code-1cdf/index.html
+https://cdn.jsdelivr.net/gh/Daali76/test@cursor/simple-test-code-1cdf/index.html
 
